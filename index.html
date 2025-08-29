@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MirrorScrolls - The Mirror Legacy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e2e 0%, #2d2d44 100%);
+            color: #e0e0e0;
+            min-height: 100vh;
+            line-height: 1.6;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: rgba(30, 30, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            border-bottom: 2px solid #6c63ff;
+        }
+
+        .nav-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            color: #6c63ff;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .logo::before {
+            content: "📖";
+            font-size: 28px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #e0e0e0;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #6c63ff;
+        }
+
+        /* Main Content */
+        .main-content {
+            margin-top: 80px;
+            min-height: calc(100vh - 80px);
+        }
+
+        /* Novel Info Page */
+        .novel-info {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .novel-header {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+
+        .novel-cover {
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .novel-cover img {
+            width: 100%;
+            height: 400px;
+            object-fit: cover;
+        }
+
+        .novel-details h1 {
+            font-size: 36px;
+            color: #6c63ff;
+            margin-bottom: 20px;
+        }
+
+        .novel-description {
+            background: rgba(45, 45, 68, 0.6);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            border-left: 4px solid #6c63ff;
+        }
+
+        .support-section {
+            background: linear-gradient(135deg, #6c63ff 0%, #8b5cf6 100%);
+            padding: 20px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .support-section h3 {
+            margin-bottom: 10px;
+            color: white;
+        }
+
+        .support-btn {
+            display: inline-block;
+            background: white;
+            color: #6c63ff;
+            padding: 12px 24px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            transition: transform 0.3s;
+        }
+
+        .support-btn:hover {
+            transform: translateY(-2px);
+        }
+
+        /* Chapter List */
+        .chapters-section h2 {
+            font-size: 28px;
+            margin-bottom: 25px;
+            color: #6c63ff;
+        }
+
+        .chapters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .chapter-card {
+            background: rgba(45, 45, 68, 0.6);
+            border-radius: 12px;
+            padding: 20px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .chapter-card:hover {
+            border-color: #6c63ff;
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(108, 99, 255, 0.2);
+        }
+
+        .chapter-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            color: #e0e0e0;
+        }
+
+        .chapter-date {
+            color: #a0a0a0;
+            font-size: 14px;
+        }
+
+        /* Reading Page */
+        .reading-page {
+            display: none;
+        }
+
+        .reading-header {
+            background: rgba(30, 30, 46, 0.95);
+            padding: 20px 0;
+            text-align: center;
+            border-bottom: 2px solid #6c63ff;
+            position: sticky;
+            top: 80px;
+            z-index: 999;
+        }
+
+        .reading-controls {
+            max-width: 800px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .chapter-select {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #2d2d44;
+            color: #e0e0e0;
+            font-size: 16px;
+            cursor: pointer;
+            border: 2px solid #6c63ff;
+        }
+
+        .nav-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            background: #6c63ff;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-btn:hover {
+            background: #5a52d5;
+            transform: translateY(-2px);
+        }
+
+        .nav-btn:disabled {
+            background: #666;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .chapter-info {
+            font-size: 18px;
+            color: #6c63ff;
+            font-weight: bold;
+        }
+
+        .reading-content {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px 20px;
+        }
+
+        .chapter-images {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .chapter-images img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        /* Terms of Service Page */
+        .terms-page {
+            display: none;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        .terms-content {
+            background: rgba(45, 45, 68, 0.6);
+            padding: 40px;
+            border-radius: 15px;
+            line-height: 1.8;
+        }
+
+        .terms-content h1 {
+            color: #6c63ff;
+            margin-bottom: 30px;
+            font-size: 32px;
+        }
+
+        .terms-content h2 {
+            color: #8b5cf6;
+            margin-top: 30px;
+            margin-bottom: 15px;
+            font-size: 24px;
+        }
+
+        .terms-content p {
+            margin-bottom: 15px;
+            color: #e0e0e0;
+        }
+
+        /* Loading and Error States */
+        .loading, .error {
+            text-align: center;
+            padding: 50px;
+            font-size: 18px;
+        }
+
+        .loading {
+            color: #6c63ff;
+        }
+
+        .error {
+            color: #ff6b6b;
+        }
+
+        /* Footer Navigation */
+        .footer-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: rgba(30, 30, 46, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 15px;
+            display: none;
+            justify-content: center;
+            gap: 20px;
+            border-top: 2px solid #6c63ff;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .novel-header {
+                grid-template-columns: 1fr;
+                text-align: center;
+            }
+
+            .novel-cover {
+                max-width: 250px;
+                margin: 0 auto;
+            }
+
+            .reading-controls {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .chapters-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Smooth transitions */
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="#" class="logo" onclick="showNovelInfo()">MirrorScrolls</a>
+            <ul class="nav-links">
+                <li><a href="#" onclick="showNovelInfo()">Home</a></li>
+                <li><a href="#" onclick="showTerms()">Terms of Service</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <div class="main-content">
+        <!-- Novel Info Page -->
+        <div id="novelInfo" class="novel-info">
+            <div class="novel-header fade-in">
+                <div class="novel-cover">
+                    <img src="assets/cover.jpg" alt="The Mirror Legacy Cover" onerror="this.src='data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMzAwIiBoZWlnaHQ9IjQwMCIgZmlsbD0iIzJkMmQ0NCIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwiIGZvbnQtc2l6ZT0iMThweCIgZmlsbD0iIzZjNjNmZiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZHk9Ii4zZW0iPkNvdmVyIEltYWdlPC90ZXh0Pjwvc3ZnPg=='" />
+                </div>
+                <div class="novel-details">
+                    <h1>The Mirror Legacy</h1>
+                    <div class="novel-description">
+                        <p>The Mirror Legacy is a Chinese web novel written by Ji Yueren, which was adapted into a manhua in August 2025..</p>
+                        <p>The narrative centers on Lu Jiangxian, a modern-day individual who, after dying unexpectedly, finds his soul inhabiting a fractured, bluish-gray bronze mirror. Set against the perilous landscape of Mount Dali, the story follows the Li family, humble villagers living by the Meiche River, who discover the mirror and are subsequently introduced to ancient immortal cultivation techniques.
+
+The novel distinguishes itself within the xianxia genre by adopting a generational saga format, focusing on the growth, struggles, and legacy of the family across multiple generations. Rather than emphasizing a single protagonist’s journey, the story explores the evolving dynamics of the clan and their relationship with the sentient artifact, which grows in strength as the family advances in cultivation.</p>
+                        <p><strong>Genre:</strong> Fantasy, Adventure, Supernatural</p>
+                        <p><strong>Status:</strong> Ongoing</p>
+                    </div>
+                    <div class="support-section">
+                        <h3>Support This Translation</h3>
+                        <p>Help us continue bringing you quality translations!</p>
+                        <a href="https://patreon.com/mirrorscrolls" class="support-btn" target="_blank">Support on Patreon</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chapters-section fade-in">
+                <h2>Available Chapters</h2>
+                <div id="chaptersGrid" class="chapters-grid">
+                    <!-- Chapters will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Reading Page -->
+        <div id="readingPage" class="reading-page">
+            <div class="reading-header">
+                <div class="reading-controls">
+                    <button id="prevBtn" class="nav-btn" disabled>← Previous</button>
+                    <select id="chapterSelect" class="chapter-select">
+                        <option value="">Loading...</option>
+                    </select>
+                    <div class="chapter-info">
+                        <span id="chapterInfo">Select a chapter</span>
+                    </div>
+                    <button id="nextBtn" class="nav-btn" disabled>Next →</button>
+                </div>
+            </div>
+            <div class="reading-content">
+                <div id="chapterContent" class="loading">
+                    Select a chapter to start reading
+                </div>
+            </div>
+        </div>
+
+        <!-- Terms of Service Page -->
+        <div id="termsPage" class="terms-page">
+            <div class="terms-content fade-in">
+                <h1>Terms of Service</h1>
+                
+                <h2>1. Fan Translation Disclaimer</h2>
+                <p>MirrorScrolls provides <strong>unofficial fan translations</strong> of "The Mirror Legacy" manhwa from Chinese to English. These translations are created by fans for educational and entertainment purposes only. This is <strong>not an official release</strong> and is not affiliated with the original publisher, author, or any official distributors.</p>
+
+                <h2>2. Copyright Notice</h2>
+                <p>All original content, including artwork, storyline, and characters of "The Mirror Legacy," belongs to their respective copyright holders. Our translations are provided under fair use principles for non-commercial, educational purposes. If you are the copyright holder and wish to have content removed, please contact us.</p>
+
+                <h2>3. Use of This Website</h2>
+                <p>By accessing MirrorScrolls, you agree to:</p>
+                <p>• Use the content for personal, non-commercial purposes only</p>
+                <p>• Not redistribute, sell, or profit from the translations</p>
+                <p>• Respect the original creators and consider supporting official releases</p>
+                <p>• Not use the website for any illegal activities</p>
+
+                <h2>4. Content Accuracy</h2>
+                <p>While we strive for accuracy in our translations, we cannot guarantee that all translations are 100% accurate or complete. Translations are provided "as is" and may contain errors or interpretations that differ from the original work.</p>
+
+                <h2>5. Support and Donations</h2>
+                <p>Any donations or support received through platforms like Patreon are voluntary contributions to help cover translation costs, website hosting, and translator compensation. Donations do not grant any ownership rights or guarantee specific content delivery timelines.</p>
+
+                <h2>6. Privacy</h2>
+                <p>We do not collect personal information from users. We may use basic analytics to understand website usage patterns. No personal data is sold or shared with third parties.</p>
+
+                <h2>7. Content Removal</h2>
+                <p>We reserve the right to remove any content at any time without notice. Content may be removed due to copyright claims, technical issues, or other reasons at our discretion.</p>
+
+                <h2>8. Changes to Terms</h2>
+                <p>These terms may be updated from time to time. Continued use of the website constitutes acceptance of any changes.</p>
+
+                <h2>9. Contact</h2>
+                <p>For copyright concerns, content removal requests, or other inquiries, please contact us through our support channels.</p>
+
+                <p><strong>Last Updated:</strong> August 2025</p>
+
+                <p style="margin-top: 30px; padding: 20px; background: rgba(108, 99, 255, 0.1); border-radius: 10px; border-left: 4px solid #6c63ff;">
+                    <strong>Please Note:</strong> We encourage readers to support official releases when available. Fan translations are meant to bridge language gaps and should not replace official publications.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer Navigation (shown only on reading page) -->
+    <div id="footerNav" class="footer-nav">
+        <button id="footerPrevBtn" class="nav-btn" disabled>← Previous Chapter</button>
+        <button id="footerNextBtn" class="nav-btn" disabled>Next Chapter →</button>
+    </div>
+
+    <script>
+        // Configuration - UPDATE THIS SECTION WHEN ADDING NEW CHAPTERS
+        const WEBSITE_CONFIG = {
+            novelTitle: "The Mirror Legacy",
+            patreonLink: "https://patreon.com/mirrorscrolls", // Change this to your actual Patreon link
+            chapters: {
+                1: { 
+                    title: "Chapter 1: The Shattered Reflection", 
+                    images: 119, 
+                    date: "2025-08-29" 
+                },
+                2: { 
+                    title: "Chapter 2: Echoes of the Past", 
+                    images: 18, 
+                    date: "2025-08-30" 
+                },
+                3: { 
+                    title: "Chapter 3: Guardian's Awakening", 
+                    images: 22, 
+                    date: "2025-01-29" 
+                }
+                // Add new chapters here following the same pattern:
+                // chapterNumber: { title: "Chapter X: Title", images: numberOfImages, date: "YYYY-MM-DD" }
+            }
+        };
+
+        let currentChapter = null;
+        let currentPage = 'novel-info';
+        
+        // DOM elements
+        const novelInfo = document.getElementById('novelInfo');
+        const readingPage = document.getElementById('readingPage');
+        const termsPage = document.getElementById('termsPage');
+        const chaptersGrid = document.getElementById('chaptersGrid');
+        const chapterSelect = document.getElementById('chapterSelect');
+        const chapterInfo = document.getElementById('chapterInfo');
+        const chapterContent = document.getElementById('chapterContent');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const footerNav = document.getElementById('footerNav');
+        const footerPrevBtn = document.getElementById('footerPrevBtn');
+        const footerNextBtn = document.getElementById('footerNextBtn');
+
+        // Initialize the website
+        function init() {
+            loadChaptersList();
+            populateChapterSelect();
+            setupEventListeners();
+            showNovelInfo();
+        }
+
+        // Load chapters list on the main page
+        function loadChaptersList() {
+            const sortedChapters = Object.keys(WEBSITE_CONFIG.chapters)
+                .map(Number)
+                .sort((a, b) => b - a); // Latest first
+
+            chaptersGrid.innerHTML = '';
+            sortedChapters.forEach(chapterNum => {
+                const chapter = WEBSITE_CONFIG.chapters[chapterNum];
+                const chapterCard = document.createElement('div');
+                chapterCard.className = 'chapter-card';
+                chapterCard.onclick = () => startReading(chapterNum);
+                
+                chapterCard.innerHTML = `
+                    <div class="chapter-title">${chapter.title}</div>
+                    <div class="chapter-date">Released: ${formatDate(chapter.date)}</div>
+                `;
+                
+                chaptersGrid.appendChild(chapterCard);
+            });
+        }
+
+        // Populate chapter dropdown
+        function populateChapterSelect() {
+            const sortedChapters = Object.keys(WEBSITE_CONFIG.chapters)
+                .map(Number)
+                .sort((a, b) => a - b);
+            
+            chapterSelect.innerHTML = '';
+            sortedChapters.forEach(chapterNum => {
+                const option = document.createElement('option');
+                option.value = chapterNum;
+                option.textContent = `Chapter ${chapterNum}`;
+                chapterSelect.appendChild(option);
+            });
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            chapterSelect.addEventListener('change', (e) => {
+                const chapterNum = parseInt(e.target.value);
+                if (chapterNum) loadChapter(chapterNum);
+            });
+
+            prevBtn.addEventListener('click', () => navigateChapter(-1));
+            nextBtn.addEventListener('click', () => navigateChapter(1));
+            footerPrevBtn.addEventListener('click', () => navigateChapter(-1));
+            footerNextBtn.addEventListener('click', () => navigateChapter(1));
+
+            // Smooth scrolling to top when changing chapters
+            window.addEventListener('scroll', () => {
+                if (currentPage === 'reading' && window.scrollY > 300) {
+                    footerNav.style.display = 'flex';
+                } else {
+                    footerNav.style.display = 'none';
+                }
+            });
+        }
+
+        // Navigation functions
+        function showNovelInfo() {
+            currentPage = 'novel-info';
+            novelInfo.style.display = 'block';
+            readingPage.style.display = 'none';
+            termsPage.style.display = 'none';
+            footerNav.style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        function showTerms() {
+            currentPage = 'terms';
+            novelInfo.style.display = 'none';
+            readingPage.style.display = 'none';
+            termsPage.style.display = 'block';
+            footerNav.style.display = 'none';
+            window.scrollTo(0, 0);
+        }
+
+        function startReading(chapterNum) {
+            currentPage = 'reading';
+            novelInfo.style.display = 'none';
+            readingPage.style.display = 'block';
+            termsPage.style.display = 'none';
+            loadChapter(chapterNum);
+            window.scrollTo(0, 0);
+        }
+
+        // Chapter loading and navigation
+        function loadChapter(chapterNum) {
+            const chapter = WEBSITE_CONFIG.chapters[chapterNum];
+            if (!chapter) {
+                showError(`Chapter ${chapterNum} not found`);
+                return;
+            }
+
+            currentChapter = chapterNum;
+            chapterSelect.value = chapterNum;
+            chapterInfo.textContent = chapter.title;
+            
+            updateNavButtons();
+            chapterContent.innerHTML = '<div class="loading">Loading chapter images...</div>';
+            
+            loadChapterImages(chapterNum, chapter.images);
+            
+            // Smooth scroll to reading content
+            setTimeout(() => {
+                document.querySelector('.reading-header').scrollIntoView({ 
+                    behavior: 'smooth' 
+                });
+            }, 100);
+        }
+
+        function loadChapterImages(chapterNum, imageCount) {
+            const imagesContainer = document.createElement('div');
+            imagesContainer.className = 'chapter-images fade-in';
+            
+            let loadedImages = 0;
+            let hasError = false;
+
+            for (let i = 1; i <= imageCount; i++) {
+                const img = document.createElement('img');
+                const imagePath = `chapters/chapter-${chapterNum}/page-${i.toString().padStart(2, '0')}.jpg`;
+                
+                img.onload = () => {
+                    loadedImages++;
+                    if (loadedImages === imageCount && !hasError) {
+                        chapterContent.innerHTML = '';
+                        chapterContent.appendChild(imagesContainer);
+                    }
+                };
+
+                img.onerror = () => {
+                    if (!hasError) {
+                        hasError = true;
+                        showError(`Failed to load images for ${WEBSITE_CONFIG.chapters[chapterNum].title}. Please check if all images are uploaded correctly.`);
+                    }
+                };
+
+                img.src = imagePath;
+                img.alt = `${WEBSITE_CONFIG.chapters[chapterNum].title}, Page ${i}`;
+                img.loading = 'lazy'; // Improve performance
+                imagesContainer.appendChild(img);
+            }
+        }
+
+        function navigateChapter(direction) {
+            const chapters = Object.keys(WEBSITE_CONFIG.chapters).map(Number).sort((a, b) => a - b);
+            const currentIndex = chapters.indexOf(currentChapter);
+            const newIndex = currentIndex + direction;
+            
+            if (newIndex >= 0 && newIndex < chapters.length) {
+                loadChapter(chapters[newIndex]);
+            }
+        }
+
+        function updateNavButtons() {
+            const chapters = Object.keys(WEBSITE_CONFIG.chapters).map(Number).sort((a, b) => a - b);
+            const currentIndex = chapters.indexOf(currentChapter);
+            
+            const isFirst = currentIndex === 0;
+            const isLast = currentIndex === chapters.length - 1;
+            
+            prevBtn.disabled = footerPrevBtn.disabled = isFirst;
+            nextBtn.disabled = footerNextBtn.disabled = isLast;
+        }
+
+        function showError(message) {
+            chapterContent.innerHTML = `<div class="error">${message}</div>`;
+        }
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            return date.toLocaleDateString('en-US', { 
+                year: 'numeric', 
+                month: 'long', 
+                day: 'numeric' 
+            });
+        }
+
+        // Initialize the website when page loads
+        document.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
